@@ -12,19 +12,19 @@
           <ArticleMeta :article="article" />
           
           <!-- Article Body -->
-          <ArticleBody :content="article.content" :images="article.images" />
+          <ArticleBody :article="article" />
           
           <!-- Article Tags -->
           <ArticleTags :tags="article.tags" />
           
           <!-- Article Actions -->
-          <ArticleActions :article="article" />
+          <!-- <ArticleActions :article="article" /> -->
           
           <!-- Author Bio -->
-          <AuthorBio :author="article.author" />
+          <AuthorBio :articles1="article" />
           
           <!-- Comments Section -->
-          <CommentsSection :comments="article.comments" :articleId="article.id" />
+          <CommentsSection :article="article" :comments="article.comments" :articleId="article.id" />
         </div>
         
         <!-- Sidebar -->
@@ -33,7 +33,7 @@
           <RelatedArticles :articles="relatedArticles" />
           
           <!-- Trending Articles -->
-          <TrendingArticles :articles="trendingArticles" />
+          <!-- <TrendingArticles :articles="trendingArticles" /> -->
           
           <!-- Newsletter Signup -->
           <!-- <NewsletterSignup /> -->
@@ -99,13 +99,13 @@ interface Article {
   excerpt: string
   category: string
   subcategory: string
-  author: Author
+  // author: Author
   publishedDate: string
   updatedDate: string
   readTime: string
   views: number
   likes: number
-  comments: number
+  // comments: number
   shares: number
   featured: boolean
   trending: boolean
@@ -113,6 +113,7 @@ interface Article {
   content: string
   images: Image[]
   comments: Comment[]
+   author: string,
 }
 
 interface RelatedArticle {
@@ -150,8 +151,9 @@ export default defineComponent({
   
   data() {
     return {
+      articles1: {} as any,
       articleId: 0,
-      article: {} as Article,
+      article: {} as any,
       relatedArticles: [] as RelatedArticle[],
       trendingArticles: [] as TrendingArticle[],
     }
@@ -172,43 +174,44 @@ export default defineComponent({
     initializeData() {
       // Initialize with mock data
       this.article = {
-        id: this.articleId,
-        title: 'AI Revolution: How Artificial Intelligence is Transforming Healthcare Industry',
-        excerpt: 'From diagnosis to treatment, AI is revolutionizing healthcare with unprecedented accuracy and efficiency.',
-        category: 'Technology',
-        subcategory: 'Artificial Intelligence',
-        author: {
-          id: 1,
-          name: 'Dr. Sarah Chen',
-          role: 'Senior Medical Researcher',
-          avatar: 'https://images.unsplash.com/photo-1494790108755-2616b786d4d1?w=256&h=256&fit=crop',
-          bio: 'Dr. Chen has 15 years of experience in medical AI research and has published over 50 papers in peer-reviewed journals.',
-          social: {
-            twitter: '@sarahchen',
-            linkedin: 'sarahchen'
-          }
-        },
-        publishedDate: '2024-01-15T10:30:00Z',
-        updatedDate: '2024-01-15T14:45:00Z',
-        readTime: '8 min',
-        views: 125430,
-        likes: 8450,
-        comments: 324,
-        shares: 2450,
-        featured: true,
-        trending: true,
-        tags: ['Artificial Intelligence', 'Healthcare', 'Technology', 'Medical Research', 'Innovation'],
-        content: `
-          <h2>The Dawn of AI in Healthcare</h2>
-          <p>Artificial Intelligence is no longer just a buzzword in the tech industry—it's actively transforming healthcare delivery, diagnosis, and treatment protocols worldwide.</p>
-        `,
-        images: [
-          {
-            url: 'https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=1200&h=800&fit=crop',
-            caption: 'AI-powered diagnostic tools in action',
-            credit: 'Getty Images'
-          }
-        ],
+        // id: this.articleId,
+        // title: 'AI Revolution: How Artificial Intelligence is Transforming Healthcare Industry',
+        // excerpt: 'From diagnosis to treatment, AI is revolutionizing healthcare with unprecedented accuracy and efficiency.',
+        // category: 'Technology',
+        // subcategory: 'Artificial Intelligence',
+        // author: {
+        //   id: 1,
+        //   name: 'Dr. Sarah Chen',
+        //   role: 'Senior Medical Researcher',
+        //   avatar: 'https://images.unsplash.com/photo-1494790108755-2616b786d4d1?w=256&h=256&fit=crop',
+        //   bio: 'Dr. Chen has 15 years of experience in medical AI research and has published over 50 papers in peer-reviewed journals.',
+        //   social: {
+        //     twitter: '@sarahchen',
+        //     linkedin: 'sarahchen'
+        //   }
+        // },
+        // publishedDate: '2024-01-15T10:30:00Z',
+        // updatedDate: '2024-01-15T14:45:00Z',
+        // readTime: '8 min',
+        // views: 125430,
+        // likes: 8450,
+        // comments: 324,
+        // shares: 2450,
+        // featured: true,
+        // trending: true,
+        // tags: ['Artificial Intelligence', 'Healthcare', 'Technology', 'Medical Research', 'Innovation'],
+        // content: `
+        //   <h2>The Dawn of AI in Healthcare</h2>
+        //   <p>Artificial Intelligence is no longer just a buzzword in the tech industry—it's actively transforming healthcare delivery, diagnosis, and treatment protocols worldwide.</p>
+        // `,
+        // images: [
+        //   {
+        //     url: 'https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=1200&h=800&fit=crop',
+        //     caption: 'AI-powered diagnostic tools in action',
+        //     credit: 'Getty Images'
+        //   }
+        // ],
+        // @ts-ignore
         comments: [
           {
             id: 1,
@@ -249,11 +252,9 @@ export default defineComponent({
     
     async fetchArticleFromAPI() {
       try {
-        console.log('Fetching article from API for ID:', this.articleId)
         // API call karo yahan
         const response = await publicApiService.getNewsById(this.articleId)
         this.article = response
-        console.log('d',response)
       } catch (error) {
         console.error('Error fetching article:', error)
       }

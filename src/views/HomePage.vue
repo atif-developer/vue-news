@@ -18,7 +18,7 @@
           <LatestArticlesGrid />
           
           <!-- Category Tabs -->
-          <CategoryTabs />
+          <!-- <CategoryTabs /> -->
         </div>
         
         <!-- Right Column: Sidebar -->

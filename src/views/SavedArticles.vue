@@ -21,22 +21,18 @@
             </div>
           </div>
         </div>
-        
+
         <!-- Filters -->
         <div class="mb-8">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="flex flex-wrap gap-2">
-              <Badge 
-                v-for="filter in filters"
-                :key="filter.id"
-                :variant="activeFilter === filter.id ? 'default' : 'outline'"
-                class="cursor-pointer"
-                @click="activeFilter = filter.id"
-              >
+              <Badge v-for="filter in filters" :key="filter.id"
+                :variant="activeFilter === filter.id ? 'default' : 'outline'" class="cursor-pointer"
+                @click="activeFilter = filter.id">
                 {{ filter.label }}
               </Badge>
             </div>
-            
+
             <div class="flex items-center gap-3">
               <Select v-model="sortBy">
                 <SelectTrigger class="w-[180px]">
@@ -49,64 +45,50 @@
                   <SelectItem value="category">Category</SelectItem>
                 </SelectContent>
               </Select>
-              
-              <Input 
-                placeholder="Search saved articles..." 
-                class="w-full md:w-64"
-                v-model="searchQuery"
-              />
+
+              <Input placeholder="Search saved articles..." class="w-full md:w-64" v-model="searchQuery" />
             </div>
           </div>
         </div>
-        
+
         <!-- Saved Articles Grid -->
         <div v-if="filteredArticles.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <div 
-            v-for="article in filteredArticles"
-            :key="article.id"
-            class="border rounded-xl overflow-hidden hover:shadow-lg transition-shadow group"
-          >
+          <div v-for="article in fav_data" :key="article.id"
+            class="border rounded-xl overflow-hidden hover:shadow-lg transition-shadow group">
             <!-- Article Image -->
             <div class="relative">
-              <img 
-                :src="article.image" 
-                :alt="article.title"
-                class="w-full h-48 object-cover group-hover:scale-105 transition-transform"
-              />
+              <img :src="article.image" :alt="article.title"
+                class="w-full h-48 object-cover group-hover:scale-105 transition-transform" />
               <div class="absolute top-3 right-3">
-                <Button 
-                  size="icon" 
-                  variant="secondary" 
-                  class="h-8 w-8 bg-white/90 hover:bg-white"
-                  @click="toggleSave(article)"
-                >
+                <Button size="icon" variant="secondary" class="h-8 w-8 bg-white/90 hover:bg-white"
+                  @click="toggleSave(article.id)">
                   <Bookmark class="h-4 w-4 text-primary fill-primary" />
                 </Button>
               </div>
               <div class="absolute bottom-3 left-3">
                 <Badge class="bg-white text-gray-900">
-                  {{ article.category }}
+                  {{ article.category_name }}
                 </Badge>
               </div>
             </div>
-            
+
             <!-- Article Content -->
             <div class="p-5">
               <h3 class="font-bold text-lg mb-2 group-hover:text-primary line-clamp-2">
                 {{ article.title }}
               </h3>
               <p class="text-sm text-muted-foreground mb-4 line-clamp-2">
-                {{ article.excerpt }}
+                {{ article.content }}
               </p>
-              
+
               <div class="flex items-center justify-between">
                 <div class="flex items-center gap-3">
                   <Avatar class="h-8 w-8">
-                    <AvatarFallback>{{ article.author.charAt(0) }}</AvatarFallback>
+                    <AvatarFallback>{{ article.author?.username?.charAt(0) }}</AvatarFallback>
                   </Avatar>
                   <div>
-                    <p class="text-sm font-medium">{{ article.author }}</p>
-                    <p class="text-xs text-muted-foreground">{{ article.date }}</p>
+                    <p class="text-sm font-medium">{{ article.author?.username }}</p>
+                    <p class="text-xs text-muted-foreground">{{ article.created_at }}</p>
                   </div>
                 </div>
                 <div class="flex items-center gap-2">
@@ -116,7 +98,7 @@
                 </div>
               </div>
             </div>
-            
+
             <!-- Article Footer -->
             <div class="px-5 pb-5 pt-0">
               <div class="flex items-center justify-between text-sm text-muted-foreground">
@@ -127,18 +109,20 @@
                   </div>
                   <div class="flex items-center">
                     <Clock class="h-3 w-3 mr-1" />
-                    {{ article.readTime }}
+                    <!-- {{ article.readTime }} -->
+                    6 min
                   </div>
                 </div>
                 <div class="flex items-center gap-1">
                   <Calendar class="h-3 w-3 mr-1" />
-                  Saved {{ formatSavedDate(article.savedDate) }}
+                  Saved
+                  {{ formatSavedDate(article.created_at) }}
                 </div>
               </div>
             </div>
           </div>
         </div>
-        
+
         <!-- Empty State -->
         <div v-else class="text-center py-16">
           <div class="max-w-md mx-auto">
@@ -148,7 +132,7 @@
             <h3 class="text-xl font-bold mb-3">No Saved Articles</h3>
             <p class="text-muted-foreground mb-6">
               {{
-                searchQuery 
+                searchQuery
                   ? 'No articles match your search'
                   : 'Save articles to read later by clicking the bookmark icon'
               }}
@@ -166,16 +150,13 @@
             </div>
           </div>
         </div>
-        
+
         <!-- Collections -->
         <div v-if="collections.length > 0" class="mt-12">
           <h2 class="text-2xl font-bold mb-6">Collections</h2>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div 
-              v-for="collection in collections"
-              :key="collection.id"
-              class="border rounded-xl p-6 hover:bg-accent/50 transition-colors cursor-pointer group"
-            >
+            <div v-for="collection in collections" :key="collection.id"
+              class="border rounded-xl p-6 hover:bg-accent/50 transition-colors cursor-pointer group">
               <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-3">
                   <div class="p-3 rounded-lg" :class="collection.color">
@@ -194,7 +175,7 @@
             </div>
           </div>
         </div>
-        
+
         <!-- Reading Stats -->
         <Card class="mt-12">
           <CardHeader>
@@ -227,9 +208,7 @@
   </div>
 </template>
 
-<script setup lang="ts">
-import { ref, computed } from 'vue'
-// import { useToast } from '@/components/ui/toast'
+<script lang="ts">
 import { format } from 'date-fns'
 import {
   Card,
@@ -261,166 +240,296 @@ import {
   Folder,
   ChevronRight
 } from 'lucide-vue-next'
+import { authApiService } from '@/services/api'
+import Toast from '@/components/Toast'
 
-// const { toast } = useToast()
+// Define TypeScript interfaces
+interface Article {
+  id: number;
+  title: string;
+  excerpt: string;
+  category: string;
+  author: string;
+  date: string;
+  savedDate: string;
+  readTime: string;
+  views: string;
+  image: string;
+  read: boolean;
+}
 
-// State
-const activeFilter = ref('all')
-const sortBy = ref('recent')
-const searchQuery = ref('')
+interface Collection {
+  id: number;
+  name: string;
+  count: number;
+  description: string;
+  color: string;
+}
 
-// Filters
-const filters = [
-  { id: 'all', label: 'All' },
-  { id: 'unread', label: 'Unread' },
-  { id: 'read', label: 'Read' },
-  { id: 'technology', label: 'Technology' },
-  { id: 'business', label: 'Business' },
-  { id: 'science', label: 'Science' }
-]
+interface Filter {
+  id: string;
+  label: string;
+}
 
-// Saved articles
-const savedArticles = ref([
-  {
-    id: 1,
-    title: 'The Future of Artificial Intelligence in Healthcare',
-    excerpt: 'How AI is revolutionizing medical diagnosis and treatment plans.',
-    category: 'Technology',
-    author: 'Dr. Sarah Chen',
-    date: 'Jan 15, 2024',
-    savedDate: '2024-01-15T10:30:00Z',
-    readTime: '8 min',
-    views: '12.4K',
-    image: 'https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=400&h=250&fit=crop',
-    read: false
+interface Stats {
+  totalSaved: number;
+  read: number;
+  avgTime: string;
+  topCategory: string;
+}
+
+export default {
+  name: 'SavedArticles',
+
+  components: {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+    Button,
+    Input,
+    Badge,
+    Avatar,
+    AvatarFallback,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+    Bookmark,
+    Share2,
+    Eye,
+    Clock,
+    Calendar,
+    Download,
+    Printer,
+    Home,
+    Folder,
+    ChevronRight
   },
-  {
-    id: 2,
-    title: 'Climate Change: Latest Research and Solutions',
-    excerpt: 'New findings and innovative approaches to combat climate change.',
-    category: 'Science',
-    author: 'Climate Research Team',
-    date: 'Jan 14, 2024',
-    savedDate: '2024-01-14T15:45:00Z',
-    readTime: '6 min',
-    views: '8.2K',
-    image: 'https://images.unsplash.com/photo-1611273426858-450d8e3c9fce?w=400&h=250&fit=crop',
-    read: true
-  },
-  {
-    id: 3,
-    title: 'Market Trends: Tech Stocks Analysis 2024',
-    excerpt: 'Comprehensive analysis of technology stock performance and predictions.',
-    category: 'Business',
-    author: 'Financial Analysts',
-    date: 'Jan 13, 2024',
-    savedDate: '2024-01-13T09:15:00Z',
-    readTime: '5 min',
-    views: '15.7K',
-    image: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=400&h=250&fit=crop',
-    read: false
-  }
-])
 
-// Collections
-const collections = ref([
-  {
-    id: 1,
-    name: 'Tech Research',
-    count: 12,
-    description: 'Articles about technology innovations and research',
-    color: 'bg-blue-500'
-  },
-  {
-    id: 2,
-    name: 'Business Insights',
-    count: 8,
-    description: 'Market analysis and business strategy articles',
-    color: 'bg-green-500'
-  },
-  {
-    id: 3,
-    name: 'Science Reads',
-    count: 6,
-    description: 'Scientific discoveries and research papers',
-    color: 'bg-purple-500'
-  }
-])
+  data() {
+    return {
+      activeFilter: 'all' as string,
+      sortBy: 'recent' as string,
+      searchQuery: '' as string,
+      fav_data: {} as any,
+      filters: [
+        { id: 'all', label: 'All' },
+        { id: 'unread', label: 'Unread' },
+        { id: 'read', label: 'Read' },
+        { id: 'technology', label: 'Technology' },
+        { id: 'business', label: 'Business' },
+        { id: 'science', label: 'Science' }
+      ] as Filter[],
 
-// Statistics
-const stats = ref({
-  totalSaved: 24,
-  read: 18,
-  avgTime: '12 min',
-  topCategory: 'Technology'
-})
+      savedArticles: [] as Article[],
 
-// Computed
-const filteredArticles = computed(() => {
-  let articles = [...savedArticles.value]
-  
-  // Apply search filter
-  if (searchQuery.value) {
-    const query = searchQuery.value.toLowerCase()
-    articles = articles.filter(article => 
-      article.title.toLowerCase().includes(query) ||
-      article.excerpt.toLowerCase().includes(query) ||
-      article.category.toLowerCase().includes(query) ||
-      article.author.toLowerCase().includes(query)
-    )
-  }
-  
-  // Apply category filter
-  if (activeFilter.value !== 'all') {
-    if (activeFilter.value === 'unread') {
-      articles = articles.filter(article => !article.read)
-    } else if (activeFilter.value === 'read') {
-      articles = articles.filter(article => article.read)
-    } else {
-      articles = articles.filter(article => 
-        article.category.toLowerCase() === activeFilter.value.toLowerCase()
-      )
+      collections: [
+        {
+          id: 1,
+          name: 'Tech Research',
+          count: 12,
+          description: 'Articles about technology innovations and research',
+          color: 'bg-blue-500'
+        },
+        {
+          id: 2,
+          name: 'Business Insights',
+          count: 8,
+          description: 'Market analysis and business strategy articles',
+          color: 'bg-green-500'
+        },
+        {
+          id: 3,
+          name: 'Science Reads',
+          count: 6,
+          description: 'Scientific discoveries and research papers',
+          color: 'bg-purple-500'
+        }
+      ] as Collection[],
+
+      stats: {
+        totalSaved: 24,
+        read: 18,
+        avgTime: '12 min',
+        topCategory: 'Technology'
+      } as Stats
+    }
+  },
+
+  computed: {
+    filteredArticles(): Article[] {
+      let articles = [...this.savedArticles]
+
+      // Apply search filter
+      if (this.searchQuery) {
+        const query = this.searchQuery.toLowerCase()
+        articles = articles.filter(article =>
+          article.title.toLowerCase().includes(query) ||
+          article.excerpt.toLowerCase().includes(query) ||
+          article.category.toLowerCase().includes(query) ||
+          article.author.toLowerCase().includes(query)
+        )
+      }
+
+      // Apply category filter
+      if (this.activeFilter !== 'all') {
+        if (this.activeFilter === 'unread') {
+          articles = articles.filter(article => !article.read)
+        } else if (this.activeFilter === 'read') {
+          articles = articles.filter(article => article.read)
+        } else {
+          articles = articles.filter(article =>
+            article.category.toLowerCase() === this.activeFilter.toLowerCase()
+          )
+        }
+      }
+
+      // Apply sorting
+      switch (this.sortBy) {
+        case 'recent':
+          articles.sort((a, b) => new Date(b.savedDate).getTime() - new Date(a.savedDate).getTime())
+          break
+        case 'oldest':
+          articles.sort((a, b) => new Date(a.savedDate).getTime() - new Date(b.savedDate).getTime())
+          break
+        case 'title':
+          articles.sort((a, b) => a.title.localeCompare(b.title))
+          break
+        case 'category':
+          articles.sort((a, b) => a.category.localeCompare(b.category))
+          break
+      }
+
+      return articles
+    }
+  },
+
+  mounted() {
+
+    // Initialize with dummy data if API doesn't return data
+    if (this.savedArticles.length === 0) {
+      this.initializeDummyData()
+      this.fetchFavList()
+    }
+  },
+
+  methods: {
+    async fetchFavList() {
+      try {
+        // Replace with your actual API endpoint
+        const response = await authApiService.fav_list()
+        this.fav_data = response.results
+
+        // Transform API data to match our component structure if needed
+
+      } catch (error) {
+        console.error('Error fetching fav list:', error)
+        // Fallback to dummy data
+        // this.initializeDummyData()
+      }
+    },
+
+    initializeDummyData() {
+      this.savedArticles = [
+        {
+          id: 1,
+          title: 'The Future of Artificial Intelligence in Healthcare',
+          excerpt: 'How AI is revolutionizing medical diagnosis and treatment plans.',
+          category: 'Technology',
+          author: 'Dr. Sarah Chen',
+          date: 'Jan 15, 2024',
+          savedDate: '2024-01-15T10:30:00Z',
+          readTime: '8 min',
+          views: '12.4K',
+          image: 'https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=400&h=250&fit=crop',
+          read: false
+        },
+        {
+          id: 2,
+          title: 'Climate Change: Latest Research and Solutions',
+          excerpt: 'New findings and innovative approaches to combat climate change.',
+          category: 'Science',
+          author: 'Climate Research Team',
+          date: 'Jan 14, 2024',
+          savedDate: '2024-01-14T15:45:00Z',
+          readTime: '6 min',
+          views: '8.2K',
+          image: 'https://images.unsplash.com/photo-1611273426858-450d8e3c9fce?w=400&h=250&fit=crop',
+          read: true
+        },
+        {
+          id: 3,
+          title: 'Market Trends: Tech Stocks Analysis 2024',
+          excerpt: 'Comprehensive analysis of technology stock performance and predictions.',
+          category: 'Business',
+          author: 'Financial Analysts',
+          date: 'Jan 13, 2024',
+          savedDate: '2024-01-13T09:15:00Z',
+          readTime: '5 min',
+          views: '15.7K',
+          image: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=400&h=250&fit=crop',
+          read: false
+        }
+      ]
+    },
+
+    updateStatsFromData() {
+      if (this.savedArticles.length > 0) {
+        this.stats.totalSaved = this.savedArticles.length
+        this.stats.read = this.savedArticles.filter(article => article.read).length
+
+        // Calculate most frequent category
+        const categories = this.savedArticles.map(article => article.category)
+        const categoryCounts = categories.reduce((acc: { [key: string]: number }, category) => {
+          acc[category] = (acc[category] || 0) + 1
+          return acc
+        }, {})
+
+        const topCategory = Object.entries(categoryCounts).reduce(
+          (a, b) => (a[1] > b[1] ? a : b),
+          ['', 0]
+        )[0]
+
+        this.stats.topCategory = topCategory || 'Technology'
+      }
+    },
+
+    getRandomImage() {
+      const images = [
+        'https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=400&h=250&fit=crop',
+        'https://images.unsplash.com/photo-1611273426858-450d8e3c9fce?w=400&h=250&fit=crop',
+        'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=400&h=250&fit=crop',
+        'https://images.unsplash.com/photo-1581091226825-c6ae73600b52?w=400&h=250&fit=crop',
+        'https://images.unsplash.com/photo-1581094794329-c8112a89af12?w=400&h=250&fit=crop'
+      ]
+      return images[Math.floor(Math.random() * images.length)]
+    },
+
+    formatSavedDate(dateString: string) {
+      return format(new Date(dateString), 'MMM d')
+    },
+
+    async toggleSave(id: any) {
+      try {
+        const res = await authApiService.fav_add_remove(id)
+        Toast.fire({
+          icon: "success",
+          title: res.message
+        });
+        await this.fetchFavList()
+      } catch (error) {
+        console.log(error)
+      }
+    },
+
+    clearSearch() {
+      this.searchQuery = ''
+      this.activeFilter = 'all'
     }
   }
-  
-  // Apply sorting
-  switch (sortBy.value) {
-    case 'recent':
-      articles.sort((a, b) => new Date(b.savedDate).getTime() - new Date(a.savedDate).getTime())
-      break
-    case 'oldest':
-      articles.sort((a, b) => new Date(a.savedDate).getTime() - new Date(b.savedDate).getTime())
-      break
-    case 'title':
-      articles.sort((a, b) => a.title.localeCompare(b.title))
-      break
-    case 'category':
-      articles.sort((a, b) => a.category.localeCompare(b.category))
-      break
-  }
-  
-  return articles
-})
-
-// Methods
-const formatSavedDate = (dateString: string) => {
-  return format(new Date(dateString), 'MMM d')
-}
-
-const toggleSave = (article: any) => {
-  const index = savedArticles.value.findIndex(a => a.id === article.id)
-  if (index !== -1) {
-    savedArticles.value.splice(index, 1)
-    // toast({
-    //   title: 'Article Removed',
-    //   description: 'Article has been removed from your saved list.',
-    // })
-  }
-}
-
-const clearSearch = () => {
-  searchQuery.value = ''
-  activeFilter.value = 'all'
 }
 </script>
 

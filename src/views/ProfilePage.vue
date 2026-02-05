@@ -27,12 +27,12 @@
               <!-- Avatar -->
               <div class="relative">
                 <Avatar class="h-32 w-32 border-4 border-white">
-                  <AvatarImage :src="apiUserData?.profile_image || user.avatar" />
-                  <AvatarFallback>{{ user.initials }}</AvatarFallback>
+                  <AvatarImage
+                    :src="userDatas?.profile_image || 'https://i.dawn.com/thumbnail/2026/01/697e144d4901f.jpg'" />
+                  <AvatarFallback>{{ userInitials }}</AvatarFallback>
                 </Avatar>
                 <Button size="icon"
-                  class="absolute bottom-0 right-0 h-10 w-10 rounded-full bg-white text-primary hover:bg-gray-100"
-                  @click="editAvatar">
+                  class="absolute bottom-0 right-0 h-10 w-10 rounded-full bg-white text-primary hover:bg-gray-100">
                   <Camera class="h-4 w-4" />
                 </Button>
               </div>
@@ -44,22 +44,17 @@
                     <h1 class="text-3xl font-bold mb-2">
                       {{ userDatas?.first_name || userDatas?.last_name
                         ? `${userDatas.first_name || ''} ${userDatas.last_name || ''}`.trim()
-                        : userDatas?.username || userDatas?.username
+                        : userDatas?.username || 'User'
                       }}
                     </h1>
-                    <p class="text-white/80">{{ userDatas?.email || userDatas?.email }}</p>
-                    <p class="text-white/80 mt-2">bio</p>
+                    <p class="text-white/80">{{ userDatas?.email || 'No email' }}</p>
+                    <p class="text-white/80 mt-2">{{ userDatas?.bio || 'No bio available' }}</p>
 
                     <!-- Role Badge -->
                     <Badge v-if="userDatas?.role" class="mt-2 bg-white text-primary">
                       {{ userDatas.role.toUpperCase() }}
                     </Badge>
                   </div>
-                  <Button variant="outline" class="border-white text-white hover:bg-white/10 mt-4 md:mt-0"
-                    @click="editProfile">
-                    <Edit class="h-4 w-4 mr-2" />
-                    Edit Profile
-                  </Button>
                 </div>
 
                 <!-- User Stats -->
@@ -89,13 +84,13 @@
 
       <!-- Main Content -->
       <div class="container mx-auto px-4 py-8">
-        <div class="max-w-4xl mx-auto">
+        <div class="max-w-7xl mx-auto">
           <Tabs v-model="activeTab" class="w-full">
             <TabsList class="grid grid-cols-4 mb-8">
               <TabsTrigger value="activity">Activity</TabsTrigger>
-              <TabsTrigger value="articles">My Articles</TabsTrigger>
               <TabsTrigger value="comments">Comments</TabsTrigger>
               <TabsTrigger value="preferences">Preferences</TabsTrigger>
+              <TabsTrigger value="users">User List</TabsTrigger>
             </TabsList>
 
             <!-- Activity Tab -->
@@ -109,7 +104,11 @@
                     <div v-for="activity in activities" :key="activity.id"
                       class="flex items-start gap-4 p-4 border rounded-lg">
                       <div class="p-2 rounded-full bg-primary/10">
-                        <component :is="activity.icon" class="h-5 w-5 text-primary" />
+                        <FileText v-if="activity.type === 'published'" class="h-5 w-5 text-primary" />
+                        <MessageSquare v-else-if="activity.type === 'commented'" class="h-5 w-5 text-primary" />
+                        <Bookmark v-else-if="activity.type === 'saved'" class="h-5 w-5 text-primary" />
+                        <Heart v-else-if="activity.type === 'liked'" class="h-5 w-5 text-primary" />
+                        <FileText v-else class="h-5 w-5 text-primary" />
                       </div>
                       <div class="flex-1">
                         <p class="font-medium">{{ activity.description }}</p>
@@ -122,59 +121,6 @@
                   </div>
                 </CardContent>
               </Card>
-            </TabsContent>
-
-            <!-- Articles Tab -->
-            <TabsContent value="articles" class="space-y-6">
-              <div class="flex justify-between items-center mb-6">
-                <h2 class="text-2xl font-bold">My Articles</h2>
-                <Button @click="createArticle">
-                  <Plus class="h-4 w-4 mr-2" />
-                  Write New Article
-                </Button>
-              </div>
-
-              <div class="grid gap-6">
-                <div v-for="article in userArticles" :key="article.id"
-                  class="border rounded-lg p-6 hover:bg-accent/50 transition-colors">
-                  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div class="flex-1">
-                      <div class="flex items-center gap-3 mb-2">
-                        <Badge :variant="article.status === 'published' ? 'default' : 'outline'">
-                          {{ article.status }}
-                        </Badge>
-                        <span class="text-sm text-muted-foreground">{{ article.date }}</span>
-                      </div>
-                      <h3 class="text-lg font-bold mb-2">{{ article.title }}</h3>
-                      <p class="text-muted-foreground mb-4">{{ article.excerpt }}</p>
-                      <div class="flex items-center gap-4 text-sm">
-                        <div class="flex items-center">
-                          <Eye class="h-4 w-4 mr-1" />
-                          {{ article.views }}
-                        </div>
-                        <div class="flex items-center">
-                          <MessageCircle class="h-4 w-4 mr-1" />
-                          {{ article.comments }}
-                        </div>
-                        <div class="flex items-center">
-                          <ThumbsUp class="h-4 w-4 mr-1" />
-                          {{ article.likes }}
-                        </div>
-                      </div>
-                    </div>
-                    <div class="flex gap-2">
-                      <Button variant="outline" size="sm" @click="editArticle(article.id)">
-                        <Edit class="h-4 w-4 mr-2" />
-                        Edit
-                      </Button>
-                      <Button variant="outline" size="sm" @click="viewStats(article.id)">
-                        <BarChart3 class="h-4 w-4 mr-2" />
-                        Stats
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </div>
             </TabsContent>
 
             <!-- Comments Tab -->
@@ -192,24 +138,30 @@
                             <AvatarFallback>U</AvatarFallback>
                           </Avatar>
                           <div>
-                            <p class="font-medium">On: {{ comment.articleTitle }}</p>
-                            <p class="text-sm text-muted-foreground">{{ comment.time }}</p>
+                            <p class="text-sm text-muted-foreground">{{ comment.user }}</p>
+                            <p class="font-medium">On: {{ comment.post_title }}</p>
+                            <p class="text-sm text-muted-foreground">{{ comment.created_at }}</p>
                           </div>
                         </div>
                         <Button variant="ghost" size="sm" @click="deleteComment(comment.id)">
                           <Trash2 class="h-4 w-4" />
                         </Button>
                       </div>
-                      <p class="text-muted-foreground">{{ comment.content }}</p>
+                      <p class="text-muted-foreground">{{ comment.comment }}</p>
                       <div class="flex items-center gap-4 mt-3">
-                        <Button variant="ghost" size="sm" class="h-8">
-                          <ThumbsUp class="h-4 w-4 mr-1" />
+                        <Button variant="outline" size="sm" class="h-8">
+                          <ThumbsUpIcon class="h-4 w-4 mr-1" />
                           {{ comment.likes }}
                         </Button>
+                        <Button variant="outline" size="sm" class="h-8">
+                          <ThumbsDownIcon class="h-4 w-4 mr-1" />
+                          {{ comment.dislikes }}
+                        </Button>
+                        <!--                         
                         <Button variant="ghost" size="sm" class="h-8">
                           <Reply class="h-4 w-4 mr-1" />
                           Reply
-                        </Button>
+                        </Button> -->
                       </div>
                     </div>
                   </div>
@@ -284,6 +236,202 @@
                 </CardContent>
               </Card>
             </TabsContent>
+
+            <!-- User List Tab -->
+            <TabsContent value="users">
+              <Card>
+                <CardHeader class="pb-3">
+                  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                      <CardTitle class="text-2xl">User Management</CardTitle>
+                      <CardDescription>
+                        Manage all registered users in the system
+                      </CardDescription>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <!-- Search Input -->
+                      <div class="relative flex-1 min-w-[200px]">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                          <Search class="h-4 w-4 text-gray-400" />
+                        </div>
+                        <Input v-model="searchQuery" placeholder="Search users..." class="pl-10 w-full" />
+                      </div>
+                      <!-- Role Filter -->
+                      <Select v-model="selectedRole" @change="applyFilters">
+                        <SelectTrigger class="w-40">
+                          <SelectValue placeholder="Filter by Role" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">All Roles</SelectItem>
+                          <SelectItem value="admin">Admin</SelectItem>
+                          <SelectItem value="journalist">Journalist</SelectItem>
+                          <SelectItem value="reader">Reader</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                </CardHeader>
+
+                <CardContent>
+                  <!-- Users Loading State -->
+                  <div v-if="loadingUsers" class="text-center py-12">
+                    <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                    <p class="mt-4 text-gray-600">Loading users...</p>
+                  </div>
+
+                  <!-- Users Error State -->
+                  <div v-else-if="usersError" class="text-center py-12 bg-red-50 rounded-lg">
+                    <AlertCircle class="mx-auto h-12 w-12 text-red-400" />
+                    <h3 class="mt-2 text-sm font-medium text-red-800">Error loading users</h3>
+                    <p class="mt-1 text-sm text-red-600">{{ usersError }}</p>
+                    <Button @click="CurentUser" variant="outline" class="mt-4">
+                      Try Again
+                    </Button>
+                  </div>
+
+                  <!-- Users Table -->
+                  <div v-else class="rounded-md border overflow-hidden">
+                    <div class="overflow-x-auto">
+                      <table class="w-full">
+                        <thead>
+                          <tr class="bg-gray-50 border-b">
+                            <th class="text-left py-3 px-4 text-sm font-semibold text-gray-900">
+                              <div class="flex items-center space-x-1">
+                                <span>User</span>
+                                <button @click="sortBy('username')">
+                                  <ChevronsUpDown class="h-4 w-4" />
+                                </button>
+                              </div>
+                            </th>
+                            <th class="text-left py-3 px-4 text-sm font-semibold text-gray-900">
+                              Email
+                            </th>
+                            <th class="text-left py-3 px-4 text-sm font-semibold text-gray-900">
+                              Gender
+                            </th>
+                            <th class="text-left py-3 px-4 text-sm font-semibold text-gray-900">
+                              City
+                            </th>
+                            <th class="text-left py-3 px-4 text-sm font-semibold text-gray-900">
+                              Role
+                            </th>
+                            <th class="text-left py-3 px-4 text-sm font-semibold text-gray-900">
+                              Status
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                          <tr v-for="user in paginatedUsers" :key="user.id"
+                            class="hover:bg-gray-50 transition-colors duration-150">
+                            <!-- User Info -->
+                            <td class="py-4 px-4">
+                              <div class="flex items-center space-x-3">
+                                <div class="relative">
+                                  <Avatar class="h-10 w-10 border-2 border-white">
+                                    <AvatarImage :src="getUserAvatar(user)" />
+                                    <AvatarFallback>{{ user.username?.charAt(0)?.toUpperCase() || 'U' }}
+                                    </AvatarFallback>
+                                  </Avatar>
+                                </div>
+                                <div>
+                                  <p class="font-medium text-gray-900">
+                                    {{ user.username || 'User' }}
+                                  </p>
+                                  <p class="text-xs text-gray-500">
+                                    {{ user.username || '' }} {{ user.first_name || '' }}
+                                  </p>
+                                </div>
+                              </div>
+                            </td>
+
+                            <!-- Email -->
+                            <td class="py-4 px-4">
+                              <div class="flex items-center">
+                                <Mail class="h-4 w-4 text-gray-400 mr-2" />
+                                <a :href="`mailto:${user.email}`"
+                                  class="text-blue-600 hover:text-blue-800 hover:underline truncate max-w-[200px]"
+                                  :title="user.email">
+                                  {{ user.email || 'No email' }}
+                                </a>
+                              </div>
+                            </td>
+
+                            <!-- Gender -->
+                            <td class="py-4 px-4">
+                              <Badge :variant="user.gender === 'Male' ? 'default' : 'secondary'" class="capitalize">
+                                {{ user.gender || 'Not specified' }}
+                              </Badge>
+                            </td>
+
+                            <!-- City -->
+                            <td class="py-4 px-4">
+                              <div class="flex items-center">
+                                <MapPin class="h-4 w-4 text-gray-400 mr-2" />
+                                <span>{{ user.city || 'Unknown' }}</span>
+                              </div>
+                            </td>
+
+                            <!-- Role -->
+                            <td class="py-4 px-4">
+                              <Badge :class="getRoleBadgeClass(user.role)">
+                                {{ user.role || 'User' }}
+                              </Badge>
+                            </td>
+
+                            <!-- Status -->
+                            <td class="py-4 px-4">
+                              <div class="flex items-center">
+                                <div :class="['h-2 w-2 rounded-full mr-2',
+                                  user.is_active ? 'bg-green-500' : 'bg-gray-400']" />
+                                <span class="text-sm font-medium">
+                                  {{ user.is_active ? 'Active' : 'Inactive' }}
+                                </span>
+                              </div>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div v-if="filteredUsers.length === 0" class="text-center py-12">
+                      <Users class="mx-auto h-12 w-12 text-gray-400" />
+                      <h3 class="mt-2 text-sm font-medium text-gray-900">No users found</h3>
+                      <p class="mt-1 text-sm text-gray-500">
+                        {{ searchQuery || selectedRole !== 'all' ? 'Try changing your filters' : 'No users registered yet' }}
+                      </p>
+                    </div>
+                  </div>
+
+                  <!-- Pagination -->
+                  <div v-if="filteredUsers.length > 0"
+                    class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="text-sm text-gray-700">
+                      Showing
+                      <span class="font-medium">{{ startIndex + 1 }}</span> to
+                      <span class="font-medium">{{ endIndex }}</span> of
+                      <span class="font-medium">{{ filteredUsers.length }}</span> users
+                    </div>
+                    <div class="flex items-center space-x-2">
+                      <Button variant="outline" size="sm" @click="prevPage" :disabled="currentUsersPage === 1">
+                        Previous
+                      </Button>
+                      <div class="flex items-center space-x-1">
+                        <Button v-for="page in visibleUsersPages" :key="page" variant="outline" size="sm"
+                          @click="goToUsersPage(page)"
+                          :class="currentUsersPage === page ? 'bg-blue-50 border-blue-500 text-blue-600' : ''">
+                          {{ page }}
+                        </Button>
+                      </div>
+                      <Button variant="outline" size="sm" @click="nextPage"
+                        :disabled="currentUsersPage === totalUsersPages">
+                        Next
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
           </Tabs>
         </div>
       </div>
@@ -293,11 +441,11 @@
 
 <script lang="ts">
 import { defineComponent } from 'vue'
-import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import {
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
@@ -307,38 +455,29 @@ import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import {
   Camera,
-  Edit,
-  Plus,
-  Eye,
-  MessageCircle,
   ThumbsUp,
-  BarChart3,
   Trash2,
   Reply,
   Save,
   FileText,
   MessageSquare,
   Bookmark,
-  Heart
+  Heart,
+  Search,
+  Mail,
+  MapPin,
+  ChevronsUpDown,
+  AlertCircle,
+  Users,
+  ThumbsUpIcon,
+  ThumbsDownIcon
 } from 'lucide-vue-next'
-
-interface UserData {
-  id: number
-  username: string
-  first_name: string
-  last_name: string
-  email: string
-  phone: string | null
-  profile_image: string | null
-  gender: string | null
-  date_of_birth: string | null
-  role: string
-  address: string | null
-  city: string | null
-  bio?: string
-}
+import Toast from '@/components/Toast'
+import { authApiService } from '@/services/api'
 
 interface UserData2 {
   id: number
@@ -364,23 +503,31 @@ interface Activity {
   icon: any
 }
 
-interface Article {
+interface SystemUser {
   id: number
-  title: string
-  excerpt: string
-  status: string
-  date: string
-  views: string
-  comments: number
-  likes: number
+  username: string
+  email: string
+  role?: string
+  gender?: string
+  city?: string
+  first_name?: string
+  last_name?: string
+  profile_image?: string
+  avatar?: string
+  is_active?: boolean
+  date_joined?: string
+  created_at?: string
 }
 
 interface Comment {
   id: number
-  articleTitle: string
-  content: string
+  user: string
+  comment: string
   time: string
+  created_at: number
+  dislikes: number
   likes: number
+  post_title: string
 }
 
 interface Preferences {
@@ -397,6 +544,7 @@ export default defineComponent({
   components: {
     Card,
     CardContent,
+    CardDescription,
     CardHeader,
     CardTitle,
     Button,
@@ -409,15 +557,30 @@ export default defineComponent({
     TabsList,
     TabsTrigger,
     Separator,
-    Switch
+    Switch,
+    Input,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+    ThumbsUpIcon,
+    ThumbsDownIcon,
+    FileText,
+    MessageSquare,
+    Bookmark,
+    Heart
   },
 
   data() {
     return {
       loading: true,
+      loadingUsers: false,
       error: '',
+      usersError: '',
       activeTab: 'activity',
       userDatas: null as UserData2 | null,
+      systemUsers: [] as SystemUser[],
 
       // Mock data for UI (used if API fails or returns partial data)
       user: {
@@ -428,9 +591,6 @@ export default defineComponent({
         bio: 'Technology enthusiast and writer with 5+ years of experience.'
       },
 
-      // Data from API
-      apiUserData: null as UserData | null,
-
       userStats: {
         articles: 24,
         comments: 156,
@@ -438,76 +598,9 @@ export default defineComponent({
         following: 234
       },
 
-      activities: [
-        {
-          id: 1,
-          type: 'published',
-          description: 'Published "AI Revolution in Healthcare"',
-          time: '2 hours ago',
-          icon: FileText
-        },
-        {
-          id: 2,
-          type: 'commented',
-          description: 'Commented on "Climate Change Solutions"',
-          time: '1 day ago',
-          icon: MessageSquare
-        },
-        {
-          id: 3,
-          type: 'saved',
-          description: 'Saved "Future of Remote Work"',
-          time: '2 days ago',
-          icon: Bookmark
-        },
-        {
-          id: 4,
-          type: 'liked',
-          description: 'Liked "Space Exploration Updates"',
-          time: '3 days ago',
-          icon: Heart
-        }
-      ] as Activity[],
+      activities: [] as Activity[],
 
-      userArticles: [
-        {
-          id: 1,
-          title: 'AI Revolution in Healthcare',
-          excerpt: 'How artificial intelligence is transforming medical diagnosis and treatment.',
-          status: 'published',
-          date: 'Jan 15, 2024',
-          views: '12.4K',
-          comments: 124,
-          likes: 845
-        },
-        {
-          id: 2,
-          title: 'The Future of Web Development',
-          excerpt: 'Exploring new trends and technologies in web development for 2024.',
-          status: 'draft',
-          date: 'Jan 14, 2024',
-          views: '0',
-          comments: 0,
-          likes: 0
-        }
-      ] as Article[],
-
-      userComments: [
-        {
-          id: 1,
-          articleTitle: 'Climate Change Solutions',
-          content: 'Great article! The section on renewable energy was particularly insightful.',
-          time: '1 day ago',
-          likes: 12
-        },
-        {
-          id: 2,
-          articleTitle: 'Space Exploration Updates',
-          content: 'Looking forward to the Mars mission updates mentioned here.',
-          time: '3 days ago',
-          likes: 8
-        }
-      ] as Comment[],
+      userComments: {} as Comment[],
 
       preferences: {
         emailNotifications: true,
@@ -515,21 +608,131 @@ export default defineComponent({
         newsletter: true,
         publicProfile: true,
         showActivity: true
-      } as Preferences
+      } as Preferences,
+
+      // User List Filters
+      searchQuery: '',
+      selectedRole: 'all',
+      sortUsersField: 'username',
+      sortUsersDirection: 'asc' as 'asc' | 'desc',
+
+      // User List Pagination
+      currentUsersPage: 1,
+      usersPageSize: 10,
+      visibleUsersPageCount: 5
     }
   },
 
   computed: {
     userInitials(): string {
-      if (this.apiUserData?.username) {
-        return this.apiUserData.username.charAt(0).toUpperCase()
+      if (this.userDatas?.username) {
+        return this.userDatas.username.charAt(0).toUpperCase()
       }
-      return this.user.initials
+      return 'U'
+    },
+
+    // Filter users based on search and role
+    filteredUsers(): SystemUser[] {
+      let filtered = [...this.systemUsers]
+
+      // Search filter
+      if (this.searchQuery) {
+        const query = this.searchQuery.toLowerCase()
+        filtered = filtered.filter(user =>
+          user.username?.toLowerCase().includes(query) ||
+          user.email?.toLowerCase().includes(query) ||
+          user.city?.toLowerCase().includes(query) ||
+          user.first_name?.toLowerCase().includes(query) ||
+          user.last_name?.toLowerCase().includes(query) ||
+          user.role?.toLowerCase().includes(query)
+        )
+      }
+
+      // Role filter
+      if (this.selectedRole !== 'all') {
+        filtered = filtered.filter(user =>
+          user.role?.toLowerCase() === this.selectedRole.toLowerCase()
+        )
+      }
+
+      // Sorting
+      filtered.sort((a, b) => {
+        let aValue = a[this.sortUsersField as keyof SystemUser]
+        let bValue = b[this.sortUsersField as keyof SystemUser]
+
+        // Handle undefined values
+        aValue = aValue || ''
+        bValue = bValue || ''
+
+        if (this.sortUsersDirection === 'asc') {
+          return String(aValue).localeCompare(String(bValue))
+        } else {
+          return String(bValue).localeCompare(String(aValue))
+        }
+      })
+
+      return filtered
+    },
+
+    // Paginated users
+    paginatedUsers(): SystemUser[] {
+      const start = (this.currentUsersPage - 1) * this.usersPageSize
+      const end = start + this.usersPageSize
+      return this.filteredUsers.slice(start, end)
+    },
+
+    // Pagination calculations
+    totalUsersPages(): number {
+      return Math.ceil(this.filteredUsers.length / this.usersPageSize)
+    },
+
+    startIndex(): number {
+      return (this.currentUsersPage - 1) * this.usersPageSize
+    },
+
+    endIndex(): number {
+      return Math.min(this.startIndex + this.usersPageSize, this.filteredUsers.length)
+    },
+
+    visibleUsersPages(): number[] {
+      const pages: number[] = []
+      const halfVisible = Math.floor(this.visibleUsersPageCount / 2)
+
+      let startPage = Math.max(1, this.currentUsersPage - halfVisible)
+      let endPage = Math.min(this.totalUsersPages, startPage + this.visibleUsersPageCount - 1)
+
+      if (endPage - startPage + 1 < this.visibleUsersPageCount) {
+        startPage = Math.max(1, endPage - this.visibleUsersPageCount + 1)
+      }
+
+      for (let i = startPage; i <= endPage; i++) {
+        pages.push(i)
+      }
+
+      return pages
+    }
+  },
+
+  watch: {
+    searchQuery() {
+      this.currentUsersPage = 1
+    },
+
+    selectedRole() {
+      this.currentUsersPage = 1
+    },
+
+    activeTab(newTab) {
+      if (newTab === 'users' && this.systemUsers.length === 0) {
+        this.CurentUser()
+      }
     }
   },
 
   async mounted() {
     await this.fetchUserData()
+    await this.commentsList()
+    await this.activityList()
   },
 
   methods: {
@@ -540,38 +743,14 @@ export default defineComponent({
       try {
         const authStore = useAuthStore()
 
-        // Check if user is authenticated
-        // if (!authStore.isAuthenticated) {
-        //   // const router = useRouter()
-        //   // router.push('/login')
-        //   console.log('check')
-        //   return
-        // }
         if (!authStore.isAuthenticated) {
           console.log("Not authenticated")
           return
         }
-
-        console.log('Fetching current user data...')
-
         // Call the fetchCurrentUser API from auth store
         const result = await authStore.fetchCurrentUser()
-        // console.log('data',result)
-        // @ts-ignore
-        this.userDatas = result.user
-        // console.log('userData',result)
-        // if (result.success && result.user) {
-        //   this.apiUserData = result.user as UserData
-        //   console.log('User data loaded successfully:', this.apiUserData)
+        this.userDatas = result.user as UserData2
 
-        //   // You can fetch additional data here if needed
-        //   // await this.fetchUserStats()
-        //   // await this.fetchUserActivities()
-        //   // await this.fetchUserArticles()
-        // } else {
-        //   this.error = result.error || 'Failed to load user data'
-        //   console.error('Failed to fetch user data:', result.error)
-        // }
       } catch (err: any) {
         this.error = err.message || 'An error occurred while loading user data'
         console.error('Error in fetchUserData:', err)
@@ -580,35 +759,95 @@ export default defineComponent({
       }
     },
 
-    editAvatar() {
-      console.log('Edit avatar clicked')
-      // Implement avatar upload logic
-      // toast({
-      //   title: 'Upload New Avatar',
-      //   description: 'Feature coming soon!',
-      // })
+    async CurentUser() {
+      this.loadingUsers = true
+      this.usersError = ''
+
+      try {
+        const res = await authApiService.getCurrentUser()
+        // Handle different API response structures
+        // @ts-ignore
+        const usersData = res.results || res || []
+        // Convert to SystemUser array with proper typing
+        this.systemUsers = usersData.map((user: any) => ({
+          id: user.id || 0,
+          username: user.username || 'Unknown',
+          email: user.email || '',
+          role: user.role || 'reader',
+          gender: user.gender || null,
+          city: user.city || null,
+          first_name: user.first_name || '',
+          last_name: user.last_name || '',
+          profile_image: user.profile_image || user.avatar || null,
+          is_active: user.is_active !== undefined ? user.is_active : true,
+          date_joined: user.date_joined || user.created_at || null
+        }))
+
+      } catch (err: any) {
+        console.error('Error fetching users:', err)
+        this.usersError = err.message || 'Failed to load users'
+
+      } finally {
+        this.loadingUsers = false
+      }
     },
 
-    editProfile() {
-      // const router = useRouter()
-      // router.push('/profile/edit')
+    // Get user avatar/image
+    getUserAvatar(user: SystemUser): string {
+      return user.profile_image ||
+        `https://ui-avatars.com/api/?name=${encodeURIComponent(user.username)}&background=random&color=fff&bold=true`
     },
 
-    createArticle() {
-      // const router = useRouter()
-      // router.push('/articles/create')
+    // Get role badge class
+    getRoleBadgeClass(role: string | undefined): string {
+      const roleClassMap: Record<string, string> = {
+        'admin': 'bg-red-100 text-red-800 hover:bg-red-100',
+        'journalist': 'bg-blue-100 text-blue-800 hover:bg-blue-100',
+        'reader': 'bg-gray-100 text-gray-800 hover:bg-gray-100'
+      }
+
+      return roleClassMap[role?.toLowerCase() || ''] || 'bg-gray-100 text-gray-800'
     },
 
-    editArticle(articleId: number) {
-      console.log('Edit article:', articleId)
-      // Implement article edit logic
-      // const router = useRouter()
-      // router.push(`/articles/edit/${articleId}`)
+    // Sort users
+    sortBy(field: string) {
+      if (this.sortUsersField === field) {
+        this.sortUsersDirection = this.sortUsersDirection === 'asc' ? 'desc' : 'asc'
+      } else {
+        this.sortUsersField = field
+        this.sortUsersDirection = 'asc'
+      }
     },
 
-    viewStats(articleId: number) {
-      console.log('View stats for article:', articleId)
-      // Implement view stats logic
+    // Apply filters
+    applyFilters() {
+      this.currentUsersPage = 1
+    },
+
+    // Pagination methods for users
+    prevPage() {
+      if (this.currentUsersPage > 1) {
+        this.currentUsersPage--
+        this.scrollToTop()
+      }
+    },
+
+    nextPage() {
+      if (this.currentUsersPage < this.totalUsersPages) {
+        this.currentUsersPage++
+        this.scrollToTop()
+      }
+    },
+
+    goToUsersPage(page: number) {
+      if (page >= 1 && page <= this.totalUsersPages) {
+        this.currentUsersPage = page
+        this.scrollToTop()
+      }
+    },
+
+    scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
     },
 
     deleteComment(commentId: number) {
@@ -619,56 +858,39 @@ export default defineComponent({
       }
     },
 
+    async commentsList() {
+      try {
+        const response = await authApiService.dashboard_comments()
+        this.userComments = response.results
+      } catch (error) {
+        console.warn(error)
+      }
+    },
+
+    async activityList() {
+      try {
+        const response = await authApiService.dashboard_activity()
+        this.activities = response
+      } catch (error) {
+        console.warn(error)
+      }
+    },
+
     async savePreferences() {
       console.log('Saving preferences:', this.preferences)
-      // Implement save preferences logic
       try {
-        // Call API to save preferences
-        // await api.savePreferences(this.preferences)
         await new Promise(resolve => setTimeout(resolve, 1000)) // Simulate API call
-
         console.log('Preferences saved successfully')
-        // toast({
-        //   title: 'Success',
-        //   description: 'Preferences saved successfully',
-        // })
+        Toast.fire({
+          icon: "success",
+          title: 'Preferences saved successfully'
+        });
       } catch (error) {
         console.error('Error saving preferences:', error)
-        // toast({
-        //   title: 'Error',
-        //   description: 'Failed to save preferences',
-        // })
-      }
-    },
-
-    // Additional API calls if needed
-    async fetchUserStats() {
-      try {
-        // Call your API to get user stats
-        // const stats = await api.getUserStats(this.apiUserData?.id)
-        // this.userStats = stats
-      } catch (error) {
-        console.error('Error fetching user stats:', error)
-      }
-    },
-
-    async fetchUserActivities() {
-      try {
-        // Call your API to get user activities
-        // const activities = await api.getUserActivities(this.apiUserData?.id)
-        // this.activities = activities
-      } catch (error) {
-        console.error('Error fetching user activities:', error)
-      }
-    },
-
-    async fetchUserArticles() {
-      try {
-        // Call your API to get user articles
-        // const articles = await api.getUserArticles(this.apiUserData?.id)
-        // this.userArticles = articles
-      } catch (error) {
-        console.error('Error fetching user articles:', error)
+        Toast.fire({
+          icon: "error",
+          title: 'Failed to save preferences'
+        });
       }
     }
   }

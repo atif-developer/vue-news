@@ -4,8 +4,8 @@
       <!-- Author Avatar -->
       <div class="flex-shrink-0">
         <Avatar class="h-20 w-20">
-          <AvatarImage :src="author.avatar" />
-          <AvatarFallback>{{ author.name.charAt(0) }}</AvatarFallback>
+          <AvatarImage :src="articles1?.author?.profile_image" />
+          <AvatarFallback>{{ articles1.author?.username }}</AvatarFallback>
         </Avatar>
       </div>
       
@@ -13,8 +13,8 @@
       <div class="flex-1">
         <div class="flex flex-col md:flex-row md:items-center justify-between mb-4">
           <div>
-            <h3 class="text-xl font-bold">{{ author.name }}</h3>
-            <p class="text-muted-foreground">{{ author.role }}</p>
+            <h3 class="text-xl font-bold">{{ articles1.author?.username }}</h3>
+            <p class="text-muted-foreground">{{ articles1.author?.role }}</p>
           </div>
           <div class="flex items-center space-x-3 mt-2 md:mt-0">
             <Button variant="outline" size="sm">
@@ -29,7 +29,7 @@
         </div>
         
         <!-- Author Bio -->
-        <p class="text-muted-foreground mb-4">{{ author.bio }}</p>
+        <p class="text-muted-foreground mb-4">bio {{ articles1.author?.email }}</p>
         
         <!-- Author Stats -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -61,12 +61,21 @@ import { Button } from '@/components/ui/button'
 import { Twitter, Mail } from 'lucide-vue-next'
 
 interface Props {
-  author: {
-    name: string
-    role: string
-    avatar: string
-    bio: string
-  }
+  // article:string,
+  // charAt(arg0: number): unknown
+articles1: {
+
+  author: string
+  // image: string
+}
+  // author: {
+  //   image: string
+  //   charAt(arg0: number): unknown
+  //   name: string
+  //   role: string
+  //   avatar: string
+  //   bio: string
+  // }
 }
 
 defineProps<Props>()

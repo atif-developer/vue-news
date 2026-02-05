@@ -3,12 +3,12 @@
     <!-- Author Info -->
     <div class="flex items-center mb-4 lg:mb-0">
       <Avatar class="h-14 w-14 mr-4">
-        <!-- <AvatarImage :src="article.author?.avatar" /> -->
-        <AvatarFallback>{{ article.author }}</AvatarFallback>
+        <AvatarImage :src="article?.author?.profile_image" />
+        <AvatarFallback>{{ article.author?.username }}</AvatarFallback>
       </Avatar>
       <div>
-        <h3 class="font-bold text-lg">{{ article.author }}</h3>
-        <p class="text-sm text-muted-foreground">{{ article.author.role }}</p>
+        <h3 class="font-bold text-lg">{{ article.author?.username }}</h3>
+        <p class="text-sm text-muted-foreground">role {{ article.author?.role }}</p>
         <div class="flex items-center mt-1">
           <Twitter class="h-3 w-3 mr-2 text-blue-500" />
           <Linkedin class="h-3 w-3 text-blue-700" />
@@ -45,8 +45,10 @@ import { Twitter, Facebook, Linkedin, Link, Mail } from 'lucide-vue-next'
 
 interface Props {
   article: {
+    image: string
     author: string,
     role : string,
+    charAt(arg0: number): unknown
 
 
     // author: {

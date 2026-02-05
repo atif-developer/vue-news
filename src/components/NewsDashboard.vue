@@ -1,3 +1,4 @@
+<!-- NewsDashboard.vue - Fixed -->
 <template>
   <div class="min-h-screen bg-background">
     <!-- Top Header -->
@@ -121,47 +122,37 @@
     <!-- Create/Edit Dialog -->
     <Dialog v-model:open="isDialogOpen">
       <DialogContent class="sm:max-w-[600px]">
+
+        <!-- DEBUG SECTION ADD KAREN -->
+        <div class="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded">
+          <div class="text-xs text-yellow-700 space-y-1">
+            <div><strong>Editing Article:</strong> {{ editingArticle ? 'Yes' : 'No' }}</div>
+          </div>
+        </div>
         <DialogHeader>
           <DialogTitle>{{ editingArticle ? 'Edit Article' : 'Create New Article' }}</DialogTitle>
           <DialogDescription>
             {{ editingArticle ? 'Make changes to your article here.' : 'Add a new article to your news portal.' }}
           </DialogDescription>
         </DialogHeader>
-        <NewsForm 
-          :article="editingArticle"
-          @submit="handleSubmit"
-          @cancel="closeDialog"
-        />
+        <NewsForm :articles="editingArticle" :categories="categories" @submit="handleSubmit" @cancel="closeDialog" />
       </DialogContent>
     </Dialog>
   </div>
 </template>
 
-<script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
-// import { useToast } from '@/components/ui/toast'
-// import {
-//   Card,
-//   CardContent,
-//   Dialog,
-//   DialogContent,
-//   DialogDescription,
-//   DialogHeader,
-//   DialogTitle,
-//   Tabs,
-//   TabsContent,
-//   TabsList,
-//   TabsTrigger,
-// } from '@/components/ui'
-import { Card,CardContent } from './ui/card'
-import { Dialog,DialogContent,DialogDescription,DialogHeader,DialogTitle } from './ui/dialog'
-import { Tabs,TabsContent,TabsList,TabsTrigger } from './ui/tabs'
+<script lang="ts">
+import { Card, CardContent } from './ui/card'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './ui/dialog'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs'
 import { Button } from '@/components/ui/button'
 import NewsTable from '@/components/NewsTable.vue'
 import NewsForm from '@/components/NewsForm.vue'
 import { Newspaper, CheckCircle, Edit, Eye, ArrowUp, Plus, RefreshCw } from 'lucide-vue-next'
+import Toast from './Toast'
+import { authApiService, publicApiService } from '@/services/api'
 
-// Types
+// Define Types
 interface NewsArticle {
   id: number
   title: string
@@ -175,191 +166,209 @@ interface NewsArticle {
   featured: boolean
 }
 
-// State
-const activeTab = ref('all')
-const isDialogOpen = ref(false)
-const editingArticle = ref<NewsArticle | null>(null)
-const articles = ref<NewsArticle[]>([
-  {
-    id: 1,
-    title: 'AI Revolutionizes Healthcare Industry',
-    category: 'Technology',
-    author: 'Sarah Chen',
-    status: 'published',
-    publishedDate: '2024-01-15',
-    views: 15234,
-    comments: 234,
-    likes: 987,
-    featured: true
-  },
-  {
-    id: 2,
-    title: 'Global Climate Summit 2024 Updates',
-    category: 'Environment',
-    author: 'Michael Brown',
-    status: 'published',
-    publishedDate: '2024-01-14',
-    views: 8921,
-    comments: 156,
-    likes: 543,
-    featured: true
-  },
-  {
-    id: 3,
-    title: 'Stock Market Shows Strong Recovery',
-    category: 'Business',
-    author: 'James Wilson',
-    status: 'draft',
-    publishedDate: '2024-01-16',
-    views: 0,
-    comments: 0,
-    likes: 0,
-    featured: false
-  },
-  {
-    id: 4,
-    title: 'Olympic Games 2024 Opening Ceremony',
-    category: 'Sports',
-    author: 'Emma Davis',
-    status: 'scheduled',
-    publishedDate: '2024-07-26',
-    views: 0,
-    comments: 0,
-    likes: 0,
-    featured: false
-  },
-  {
-    id: 5,
-    title: 'New Breakthrough in Quantum Computing',
-    category: 'Science',
-    author: 'Dr. Alex Johnson',
-    status: 'published',
-    publishedDate: '2024-01-12',
-    views: 23456,
-    comments: 432,
-    likes: 1876,
-    featured: true
-  },
-  {
-    id: 6,
-    title: 'Travel Trends for 2024',
-    category: 'Lifestyle',
-    author: 'Lisa Wang',
-    status: 'draft',
-    publishedDate: '2024-01-17',
-    views: 0,
-    comments: 0,
-    likes: 0,
-    featured: false
-  }
-])
-
-// const { toast } = useToast()
-
-// Computed
-const stats = computed(() => {
-  const total = articles.value.length
-  const published = articles.value.filter(a => a.status === 'published').length
-  const draft = articles.value.filter(a => a.status === 'draft').length
-  const views = articles.value.reduce((sum, article) => sum + article.views, 0)
-  
-  return { total, published, draft, views }
-})
-
-const filteredArticles = computed(() => {
-  switch (activeTab.value) {
-    case 'published':
-      return articles.value.filter(a => a.status === 'published')
-    case 'draft':
-      return articles.value.filter(a => a.status === 'draft')
-    case 'scheduled':
-      return articles.value.filter(a => a.status === 'scheduled')
-    default:
-      return articles.value
-  }
-})
-
-const publishedArticles = computed(() => articles.value.filter(a => a.status === 'published'))
-const draftArticles = computed(() => articles.value.filter(a => a.status === 'draft'))
-const scheduledArticles = computed(() => articles.value.filter(a => a.status === 'scheduled'))
-
-// Methods
-const openCreateDialog = () => {
-  editingArticle.value = null
-  isDialogOpen.value = true
+interface Stats {
+  total: number
+  published: number
+  draft: number
+  views: number
 }
 
-const openEditDialog = (article: NewsArticle) => {
-  editingArticle.value = { ...article }
-  isDialogOpen.value = true
+interface NewsArticle1 {
+  id?: number
+  title: string
+  image: string
+  category: number // MUST be ID
+  content: string
 }
 
-const closeDialog = () => {
-  isDialogOpen.value = false
-  editingArticle.value = null
-}
+export default {
+  name: 'NewsDashboard',
 
-const handleSubmit = (articleData: Partial<NewsArticle>) => {
-  if (editingArticle.value) {
-    // Update existing article
-    const index = articles.value.findIndex(a => a.id === editingArticle.value!.id)
-    if (index !== -1) {
-      // @ts-ignore
-      articles.value[index] = { ...articles.value[index], ...articleData }
-      // toast({
-      //   title: 'Article Updated',
-      //   description: 'The article has been successfully updated.',
-      // })
+  components: {
+    Card,
+    CardContent,
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+    Tabs,
+    TabsContent,
+    TabsList,
+    TabsTrigger,
+    Button,
+    NewsTable,
+    NewsForm,
+    Newspaper,
+    CheckCircle,
+    Edit,
+    Eye,
+    ArrowUp,
+    Plus,
+    RefreshCw
+  },
+
+  data() {
+    return {
+      listNews: [] as any[], // Initialize as empty array
+      categories: {} as any,
+      activeTab: 'all' as string,
+      isDialogOpen: false as boolean,
+      editingArticle: null as NewsArticle | null,
+      loading: false as boolean
     }
-  } else {
-    // Create new article
-    const newArticle: NewsArticle = {
-      id: articles.value.length + 1,
-      title: articleData.title || '',
-      category: articleData.category || 'General',
-      author: articleData.author || 'Admin',
-      status: articleData.status || 'draft',
-      publishedDate: new Date().toISOString().split('T')[0],
-      views: 0,
-      comments: 0,
-      likes: 0,
-      featured: articleData.featured || false,
-      ...articleData
+  },
+
+  computed: {
+    articles(): NewsArticle[] {
+      return this.listNews || []
+    },
+
+    stats(): Stats {
+      const total = this.articles.length
+      const published = this.articles.filter(a => a.status === 'published').length
+      const draft = this.articles.filter(a => a.status === 'draft').length
+      const views = this.articles.reduce((sum, article) => sum + (article.views || 0), 0)
+      return { total, published, draft, views }
+    },
+
+    filteredArticles(): NewsArticle[] {
+      const filtered = this.articles
+      return filtered
+    },
+
+    publishedArticles(): any[] {
+      return this.articles.filter(a => a.status === 'published')
+    },
+
+    draftArticles(): any[] {
+      return this.articles.filter(a => a.status === 'draft')
+    },
+
+    scheduledArticles(): any[] {
+      return this.articles.filter(a => a.status === 'scheduled')
     }
-    articles.value.unshift(newArticle)
-    // toast({
-    //   title: 'Article Created',
-    //   description: 'New article has been created successfully.',
-    // })
+  },
+
+  mounted() {
+    this.handleCategory()
+    // this.fetchNews()
+    this.listNewsData()
+  },
+
+  methods: {
+    openCreateDialog() {
+      this.editingArticle = null
+      this.isDialogOpen = true
+    },
+
+    openEditDialog(article: any) {
+      // this.editingArticle = { ...article }
+      // this.isDialogOpen = true
+      // Create a clean copy
+      const articleCopy = JSON.parse(JSON.stringify(article))
+      // If category is object, extract ID
+      if (article.category_id && typeof article.category_id === 'object') {
+        articleCopy.category_id = article.category_id || article.category_id
+      }
+      this.editingArticle = articleCopy
+      this.isDialogOpen = true
+    },
+
+    closeDialog() {
+      this.isDialogOpen = false
+      this.editingArticle = null
+    },
+
+    // async fetchNews() {
+    //   this.loading = true
+    //   try {
+    //     const response = await publicApiService.newsListing()
+    //     if (response && response.results && Array.isArray(response.results)) {
+    //       this.listNews = response.results
+    //     } else {
+    //       console.warn('API response does not contain results array:', response)
+    //       this.listNews = []
+    //     }
+    //   } catch (error) {
+    //     console.error('Error fetching news:', error)
+    //     this.listNews = [] // Set empty array on error
+    //   } finally {
+    //     this.loading = false
+    //   }
+    // },
+
+    async listNewsData(){
+      this.loading = true
+      try {
+        const response = await authApiService.dashboard_list()
+         if (response && response.results && Array.isArray(response.results)) {
+          this.listNews = response.results
+        } else {
+          console.warn('API response does not contain results array:', response)
+          this.listNews = []
+        }
+      } catch (error) {
+        console.log(error)
+        this.listNews = [] 
+      } finally {
+        this.loading = false
+      }
+    },
+
+    async handleCategory() {
+      try {
+        const res = await publicApiService.getCategories()
+        this.categories = res.results || []
+      } catch (error) {
+        console.log('Error loading categories:', error)
+      }
+    },
+
+    async handleSubmit(articleData: Partial<NewsArticle1>) {
+      try {
+        const payload = {
+          title: articleData.title,
+          image: articleData.image,
+          category_id: articleData.category,
+          content: articleData.content
+        }
+        if (this.editingArticle && this.editingArticle.id) {
+          const articleId = this.editingArticle.id
+          await authApiService.update_post(articleId,payload)
+          Toast.fire({ icon: "success", title: "Article updated successfully" })
+        } else {
+          // console.log('Creating article:', payload)
+          await authApiService.add_post(payload)
+          Toast.fire({ icon: "success", title: "Article created successfully" })
+        }
+        this.closeDialog()
+        // Refresh data after submit
+        await this.listNewsData()
+      } catch (error) {
+        console.log("Submit Error:", error)
+        Toast.fire({ icon: "error", title: "Something went wrong" })
+      }
+    },
+
+    deleteArticle(article: NewsArticle) {
+      console.log('Deleting article:', article)
+      // Remove from local list (temporary)
+      this.listNews = this.listNews.filter(a => a.id !== article.id)
+      Toast.fire({ icon: 'warning', title: 'The article has been permanently deleted' })
+    },
+
+    refreshNews() {
+      console.log('Refreshing news...')
+      Toast.fire({ icon: 'info', title: 'Fetching latest news data.' })
+
+      this.listNewsData().then(() => {
+        Toast.fire({ icon: 'success', title: 'News data has been updated.' })
+      }).catch(error => {
+        console.error('Refresh failed:', error)
+        Toast.fire({ icon: 'error', title: 'Failed to refresh news data.' })
+      })
+    }
   }
-  closeDialog()
 }
-
-const deleteArticle = (article: NewsArticle) => {
-  articles.value = articles.value.filter(a => a.id !== article.id)
-  // toast({
-  //   title: 'Article Deleted',
-  //   description: 'The article has been permanently deleted.',
-  //   variant: 'destructive',
-  // })
-}
-
-const refreshNews = () => {
-  // toast({
-  //   title: 'Refreshing...',
-  //   description: 'Fetching latest news data.',
-  // })
-  // Simulate API call
-  setTimeout(() => {
-    // toast({
-    //   title: 'Refreshed',
-    //   description: 'News data has been updated.',
-    // })
-  }, 1000)
-}
-
-onMounted(() => {
-  // Fetch articles from API in real scenario
-  console.log('NewsDashboard mounted')
-})
 </script>

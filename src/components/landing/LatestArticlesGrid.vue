@@ -2,19 +2,16 @@
   <div class="mb-12">
     <div class="flex items-center justify-between mb-6">
       <h2 class="text-2xl font-bold">Latest News</h2>
-      <Button variant="outline" size="sm">
-        View All
-        <ArrowRight class="ml-2 h-4 w-4" />
-      </Button>
+      <router-link to="/articles">
+        <Button variant="outline" size="sm">
+          View All
+          <ArrowRight class="ml-2 h-4 w-4" />
+        </Button>
+      </router-link>
     </div>
-    
+
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <ArticleCard
-        v-for="article in latestNews"
-        :key="article.id"
-        :article="article"
-        variant="default"
-      />
+      <ArticleCard v-for="article in latestNews" :key="article.id" :article="article" variant="default" />
     </div>
   </div>
 </template>
@@ -27,13 +24,13 @@ import { publicApiService } from '@/services/api'
 
 export default {
   name: 'LatestNews',
-  
+
   components: {
     Button,
     ArrowRight,
     ArticleCard
   },
-  
+
   data() {
     return {
       latestNews: {},
@@ -113,42 +110,12 @@ export default {
       ]
     }
   },
-  
+
   methods: {
     async fetchNews() {
       try {
-        console.log('Fetching news from API...')
-        
-        // API se data fetch karo
         const response = await publicApiService.newsListing()
-        
-        // API response ko console mein print karo
-        
         this.latestNews = response.results
-        console.log('News API Response:', this.latestNews)
-        
-        // Agar API se articles aaye hain to unhe dekho
-        // if (response && response.articles) {
-        //   console.log('Articles from API:', response.articles)
-        //   console.log('Total articles:', response.articles.length)
-          
-        //   // Pehle 6 articles ke data ko check karo
-        //   if (response.articles.length > 0) {
-        //     const firstArticle = response.articles[0]
-        //     console.log('First article details:', {
-        //       id: firstArticle.id,
-        //       title: firstArticle.title,
-        //       excerpt: firstArticle.excerpt || firstArticle.description,
-        //       category: firstArticle.category || firstArticle.section,
-        //       author: firstArticle.author || firstArticle.source,
-        //       date: firstArticle.date || firstArticle.publishedAt,
-        //       image: firstArticle.image || firstArticle.urlToImage
-        //     })
-        //   }
-        // } else {
-        //   console.log('API response structure:', response)
-        // }
-        
       } catch (error) {
         console.error('Error fetching news:', error)
         console.error('Error details:', {
@@ -159,13 +126,13 @@ export default {
       }
     }
   },
-  
+
   mounted() {
     // Component load hone par API call karo
     console.log('LatestNews component mounted')
     this.fetchNews()
   },
-  
+
   // Ya phir created hook mein bhi kar sakte hain
   created() {
     console.log('LatestNews component created')
