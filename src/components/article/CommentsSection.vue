@@ -162,12 +162,15 @@ import {
 } from 'lucide-vue-next'
 
 interface Props {
+  article: any[]
   comments: any[]
   articleId: number
 }
 
+
 const props = defineProps<Props>()
 // const { toast } = useToast()
+console.log('article',[props.article])
 
 // State
 const sortBy = ref('newest')

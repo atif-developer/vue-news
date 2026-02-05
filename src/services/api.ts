@@ -38,7 +38,6 @@
 //   },
 // });
 
-
 // authApi.interceptors.request.use((config) => {
 //   const token = ls.get("access_token", { decrypt: true })
 //   if (token) {
@@ -46,7 +45,6 @@
 //   }
 //   return config
 // })
-
 
 // // Add response interceptor for error handling
 // authApi.interceptors.response.use(
@@ -116,16 +114,16 @@
 //     const response = await authApi.post("/auth/verify/", { token });
 //     return response.data;
 //   },
-//   // new listing 
+//   // new listing
 //   async newsListing(): Promise <any>{
 //     const response = await axios.get()
 //   }
 // };
 
-
 import axios from "axios";
 import type { AuthUser } from "@/types/auth";
 import ls from "localstorage-slim";
+import type { A } from "vue-router/dist/router-CWoNjPRp.mjs";
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "https://api.yournews.com/v1";
@@ -245,6 +243,52 @@ export const authApiService = {
     const response = await authApi.post("/auth/verify/", { token });
     return response.data;
   },
+  async like(id: any, payload: any): Promise<any> {
+    const response = await authApi.post(`/post/${id}/react/`, payload);
+    return response.data;
+  },
+  async dislike(id: any, payload: any): Promise<any> {
+    const response = await authApi.post(`/post/${id}/react/`, payload);
+    return response.data;
+  },
+  async comment(id: any, payload: any): Promise<any> {
+    const response = await authApi.post(`/post/${id}/comments/`, payload);
+    return response.data;
+  },
+  async comment_react(id: any, payload: any): Promise<any> {
+    const response = await authApi.post(`/post/${id}/comment_react/`, payload);
+    return response.data;
+  },
+  async fav_list(): Promise<any> {
+    const response = await authApi.get('/post/my_favorites/')
+    return response.data
+  },
+  async fav_add_remove(id:any): Promise<any> {
+    const response = await authApi.post(`/post/${id}/favorite/`)
+    return response.data
+  },
+  async add_post(payload:any): Promise<any> {
+    const response = await authApi.post(`/post/`,payload)
+    return response.data
+  },
+  async update_post(id:any, payload:any): Promise<any> {
+    const response = await authApi.put(`/post/${id}/`,payload)
+    return response.data
+  },
+  // Dashboard api
+   async dashboard_list(): Promise<any> {
+    const response = await authApi.get('/dashboard/news/')
+    return response.data
+  },
+   async dashboard_comments(): Promise<any> {
+    const response = await authApi.get('/dashboard/comments/')
+    return response.data
+  },
+   async dashboard_activity(): Promise<any> {
+    const response = await authApi.get('/dashboard/recent-activity/')
+    return response.data
+  },
+
 };
 
 // Create a separate service for public APIs
@@ -263,6 +307,10 @@ export const publicApiService = {
 
   async getCategories(): Promise<any> {
     const response = await publicApi.get("/categories/");
+    return response.data;
+  },
+  async getCategoryArticles(categoryName:any): Promise<any> {
+    const response = await publicApi.get(`/post/category/${categoryName}/`);
     return response.data;
   },
 };

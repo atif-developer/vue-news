@@ -1,97 +1,41 @@
 <template>
   <form @submit.prevent="handleSubmit">
     <div class="grid gap-4 py-4">
+      <!-- Title -->
       <div class="grid gap-2">
-        <Label for="title">Title</Label>
-        <Input
-          id="title"
-          v-model="formData.title"
-          placeholder="Enter article title"
-          required
-        />
+        <Label>Title</Label>
+        <Input v-model="formData.title" placeholder="Article title" />
       </div>
 
-      <div class="grid grid-cols-2 gap-4">
-        <div class="grid gap-2">
-          <Label for="category">Category</Label>
-          <Select v-model="formData.category">
-            <SelectTrigger>
-              <SelectValue placeholder="Select category" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="politics">Politics</SelectItem>
-              <SelectItem value="technology">Technology</SelectItem>
-              <SelectItem value="business">Business</SelectItem>
-              <SelectItem value="sports">Sports</SelectItem>
-              <SelectItem value="entertainment">Entertainment</SelectItem>
-              <SelectItem value="health">Health</SelectItem>
-              <SelectItem value="science">Science</SelectItem>
-              <SelectItem value="world">World</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div class="grid gap-2">
-          <Label for="status">Status</Label>
-          <Select v-model="formData.status">
-            <SelectTrigger>
-              <SelectValue placeholder="Select status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="draft">Draft</SelectItem>
-              <SelectItem value="published">Published</SelectItem>
-              <SelectItem value="scheduled">Scheduled</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-
-      <div class="grid gap-2" v-if="formData.status === 'scheduled'">
-        <Label for="publishDate">Publish Date</Label>
-        <Input
-          id="publishDate"
-          v-model="formData.publishedDate"
-          type="date"
-        />
-      </div>
-
+      <!-- Category -->
       <div class="grid gap-2">
-        <Label for="content">Content</Label>
-        <Textarea
-          id="content"
-          v-model="formData.content"
-          placeholder="Write your article content here..."
-          rows="8"
-        />
+        <Label>Category</Label>
+        <Select v-model="formData.category">
+          <SelectTrigger>
+            <SelectValue placeholder="Select Category" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem
+              v-for="cat in categories"
+              :key="cat.id"
+              :value="cat.id"
+            >
+              {{ cat.name }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
+      <!-- Image -->
       <div class="grid gap-2">
-        <Label for="tags">Tags</Label>
-        <Input
-          id="tags"
-          v-model="formData.tags"
-          placeholder="Enter tags separated by commas"
-        />
+        <Label>Image URL</Label>
+        <Input v-model="formData.image" placeholder="https://example.com/img.jpg" />
       </div>
 
+      <!-- Content -->
       <div class="grid gap-2">
-        <Label for="image">Featured Image URL</Label>
-        <Input
-          id="image"
-          v-model="formData.imageUrl"
-          placeholder="https://example.com/image.jpg"
-          type="url"
-        />
-      </div>
-
-      <div class="flex items-center space-x-2">
-        <Checkbox id="featured" v-model="formData.featured" />
-        <Label for="featured" class="cursor-pointer">Mark as featured article</Label>
-      </div>
-
-      <div class="flex items-center space-x-2">
-        <Checkbox id="breaking" v-model="formData.breakingNews" />
-        <Label for="breaking" class="cursor-pointer">Breaking news</Label>
+        <Label>Content</Label>
+        <Textarea v-model="formData.content" rows="6" />
       </div>
     </div>
 
@@ -100,70 +44,128 @@
         Cancel
       </Button>
       <Button type="submit">
-        {{ isEditing ? 'Update Article' : 'Create Article' }}
+        {{ isEditing ? "Update" : "Create" }}
       </Button>
     </DialogFooter>
   </form>
 </template>
 
-<script setup lang="ts">
-import { ref, watch, computed } from 'vue'
-import { format } from 'date-fns'
-import {
-  DialogFooter,
-} from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
+<script lang="ts">
+import { defineComponent } from "vue"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
-import { Checkbox } from '@/components/ui/checkbox'
+} from "@/components/ui/select"
+import { DialogFooter } from "@/components/ui/dialog"
 
-interface Props {
-  article?: any
+interface Category {
+  id: number
+  name: string
+  name_display?: string
 }
 
-const props = defineProps<Props>()
-const emit = defineEmits(['submit', 'cancel'])
+export default defineComponent({
+  name: "NewsForm",
 
-const isEditing = computed(() => !!props.article)
+  components: {
+    Button,
+    Input,
+    Label,
+    Textarea,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+    DialogFooter,
+  },
 
-const formData = ref({
-  title: '',
-  category: 'technology',
-  status: 'draft',
-  content: '',
-  tags: '',
-  imageUrl: '',
-  featured: false,
-  breakingNews: false,
-  publishedDate: format(new Date(), 'yyyy-MM-dd'),
-})
+  props: {
+    articles: Object, // Changed from 'article' to 'listNews'
+    categories: {
+      type: Array as () => Category[],
+      required: true,
+    },
+  },
 
-// Initialize form with article data if editing
-watch(() => props.article, (article) => {
-  if (article) {
-    formData.value = {
-      title: article.title || '',
-      category: article.category || 'technology',
-      status: article.status || 'draft',
-      content: article.content || '',
-      tags: article.tags || '',
-      imageUrl: article.imageUrl || '',
-      featured: article.featured || false,
-      breakingNews: article.breakingNews || false,
-      publishedDate: article.publishedDate || format(new Date(), 'yyyy-MM-dd'),
+  emits: ["submit", "cancel"],
+
+  data() {
+    return {
+      formData: {
+        title: "",
+        image: "",
+        category: null as number | null,
+        content: "",
+      },
     }
-  }
-}, { immediate: true })
+  },
 
-const handleSubmit = () => {
-  emit('submit', formData.value)
-}
+  computed: {
+    isEditing(): boolean {
+      return !!this.articles // Changed from this.article
+    },
+  },
+
+  watch: {
+    articles: { // Changed from 'article' to 'listNews'
+      immediate: true,
+      handler(article: any) {
+        console.log('NewsForm - Received article data:', article)
+        
+        if (article) {
+          // Debug log
+          console.log('Raw article data:', {
+            title: article.title,
+            category: article.category_id,
+            image: article.image,
+            content: article.content
+          })
+          
+          // Check if category is object or ID
+          let categoryId = null
+          if (article.category) {
+            if (typeof article.category_id === 'object') {
+              categoryId = article.category_id
+              console.log('Category object found, ID:', categoryId)
+            } else if (typeof article.category === 'number') {
+              categoryId = article.category_id
+              console.log('Category ID found:', categoryId)
+            } else {
+              console.log('Category type:', typeof article.category_id, 'value:', article.category_id)
+            }
+          }
+          
+          this.formData = {
+            title: article.title || "",
+            image: article.image || article.image_url || "",
+            category: article.category_id,
+            content: article.content || article.description || "",
+          }
+        } else {
+          this.formData = {
+            title: "",
+            image: "",
+            category: null,
+            content: "",
+          }
+        }
+      },
+    },
+  },
+
+
+  methods: {
+    handleSubmit() {
+      this.$emit("submit", this.formData)
+    },
+  },
+})
 </script>

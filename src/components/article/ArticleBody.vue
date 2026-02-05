@@ -1,23 +1,23 @@
 <template>
   <div class="prose prose-lg dark:prose-invert max-w-none mb-12">
     <!-- Article Images -->
-    <div v-if="images && images.length > 0" class="mb-8">
+    <div v-if="article?.image" class="mb-8">
       <div class="relative overflow-hidden rounded-2xl">
-        <img :src="images[0]?.url" :alt="images[0]?.caption"
+        <img :src="article.image" :alt="article.image"
           class="w-full h-auto max-h-[500px] object-cover"
         />
-        <div v-if="images[0]?.caption" class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-6 text-white">
+        <!-- <div v-if="images[0]?.caption" class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-6 text-white">
           <p class="text-sm">{{ images[0].caption }}</p>
           <p v-if="images[0].credit" class="text-xs opacity-75 mt-1">Credit: {{ images[0].credit }}</p>
-        </div>
+        </div> -->
       </div>
     </div>
     
     <!-- Article Content -->
-    <div v-html="content"></div>
+    <div v-html="article.content"></div>
     
     <!-- Image Gallery -->
-    <div v-if="images && images.length > 1" class="grid grid-cols-2 gap-4 mt-8">
+    <!-- <div v-if="images && images.length > 1" class="grid grid-cols-2 gap-4 mt-8">
       <div 
         v-for="(image, index) in images.slice(1)" 
         :key="index"
@@ -32,7 +32,7 @@
           {{ image.caption }}
         </div>
       </div>
-    </div>
+    </div> -->
     
     <!-- Key Takeaways -->
     <div class="mt-12 p-6 bg-primary/5 rounded-2xl border border-primary/20">
@@ -66,12 +66,10 @@
 import { CheckCircle, Lightbulb } from 'lucide-vue-next'
 
 interface Props {
-  content: string
-  images?: Array<{
-    url: string
-    caption?: string
-    credit?: string
-  }>
+ article: {
+    image: string,
+    content: string
+ }
 }
 
 defineProps<Props>()

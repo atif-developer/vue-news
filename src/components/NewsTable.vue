@@ -1,3 +1,4 @@
+<!-- NewsTable.vue - Updated -->
 <template>
   <Card>
     <CardHeader>
@@ -7,7 +8,11 @@
       </CardDescription>
     </CardHeader>
     <CardContent>
-      <div class="rounded-md border">
+      <div v-if="!articles || articles.length === 0" class="py-8 text-center">
+        <p class="text-muted-foreground">No articles found</p>
+      </div>
+      
+      <div v-else class="rounded-md border">
         <Table>
           <TableHeader>
             <TableRow>
@@ -24,25 +29,25 @@
               <TableCell class="font-medium">
                 <div class="flex items-center gap-3">
                   <Avatar class="h-8 w-8">
-                    <AvatarFallback>{{ article.title.charAt(0) }}</AvatarFallback>
+                    <AvatarFallback>{{ article.title?.charAt(0) || 'A' }}</AvatarFallback>
                   </Avatar>
                   <div>
-                    <div class="font-medium">{{ article.title }}</div>
-                    <div class="text-sm text-muted-foreground">by {{ article.author }}</div>
+                    <div class="font-medium">{{ article.title || 'Untitled' }}</div>
+                    <div class="text-sm text-muted-foreground">by {{ article?.author?.username || 'Unknown' }}</div>
                   </div>
                   <Badge v-if="article.featured" variant="secondary" class="ml-2">Featured</Badge>
                 </div>
               </TableCell>
               <TableCell>
-                <Badge variant="outline">{{ article.category }}</Badge>
+                <Badge variant="outline">{{ article.category_name || 'Uncategorized' }}</Badge>
               </TableCell>
               <TableCell>
                 <Badge :variant="getStatusVariant(article.status)">
-                  {{ article.status }}
+                  {{ article.status || 'draft' }}
                 </Badge>
               </TableCell>
-              <TableCell>{{ formatDate(article.publishedDate) }}</TableCell>
-              <TableCell>{{ article.views.toLocaleString() }}</TableCell>
+              <TableCell>{{ formatDate(article.created_at) }}</TableCell>
+              <TableCell>{{ (article.views || 0).toLocaleString() }}</TableCell>
               <TableCell class="text-right">
                 <DropdownMenu>
                   <DropdownMenuTrigger as-child>
@@ -85,7 +90,7 @@
     </CardContent>
     <CardFooter class="flex items-center justify-between">
       <div class="text-sm text-muted-foreground">
-        Showing {{ articles.length }} of {{ articles.length }} articles
+        Showing {{ articles?.length || 0 }} articles
       </div>
       <div class="flex items-center space-x-2">
         <Button variant="outline" size="sm" :disabled="true">
@@ -100,9 +105,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { format } from 'date-fns'
-// import { useToast } from '@/components/ui/toast'
+
+// Components
 import {
   Card,
   CardContent,
@@ -131,14 +137,34 @@ import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Edit, MoreHorizontal, Star, Send, Trash2 } from 'lucide-vue-next'
 
+// Props - Support both prop names
 interface Props {
-  articles: any[]
+  articles?: any[]
+  listNews?: any[]
 }
 
-defineProps<Props>()
-defineEmits(['edit', 'delete'])
+const props = withDefaults(defineProps<Props>(), {
+  articles: () => [],
+  listNews: () => []
+})
 
-// const { toast } = useToast()
+// Debug on mount
+// onMounted(() => {
+//   console.log('NewsTable mounted - props:', props)
+//   console.log('articles prop:', props.articles)
+//   console.log('listNews prop:', props.listNews)
+// })
+
+// Use whichever prop has data
+const displayArticles = computed(() => {
+  const articles = props.listNews?.length > 0 ? props.listNews : props.articles
+  return articles || []
+})
+
+// Alias for template compatibility
+const articles = displayArticles
+
+defineEmits(['edit', 'delete'])
 
 const getStatusVariant = (status: string) => {
   switch (status) {
@@ -154,23 +180,22 @@ const getStatusVariant = (status: string) => {
 }
 
 const formatDate = (dateString: string) => {
-  return format(new Date(dateString), 'MMM d, yyyy')
+  if (!dateString) return 'Not set'
+  try {
+    return format(new Date(dateString), 'MMM d, yyyy')
+  } catch {
+    return 'Invalid date'
+  }
 }
 
 const toggleFeatured = (article: any) => {
   article.featured = !article.featured
-//   toast({
-//     title: article.featured ? 'Featured Added' : 'Featured Removed',
-//     description: `Article "${article.title}" ${article.featured ? 'is now featured' : 'is no longer featured'}`,
-//   })
+  console.log('Featured toggled:', article)
 }
 
 const publishArticle = (article: any) => {
   article.status = 'published'
   article.publishedDate = new Date().toISOString().split('T')[0]
-//   toast({
-//     title: 'Article Published',
-//     description: `"${article.title}" has been published successfully.`,
-//   })
+  console.log('Article published:', article)
 }
 </script>

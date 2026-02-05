@@ -211,7 +211,14 @@ import {
 const router = useRouter()
 const store = useAuthStore()
 const showPassword = ref(false)
-
+type UserRole = 'admin' | 'journalist' | 'reader'
+interface User {
+  id: number
+  username: string
+  email: string
+  role: UserRole
+  // ... other properties
+}
 // Form state
 const form = reactive({
   username: 'journalist2', // Default username for demo
@@ -261,12 +268,31 @@ const clearError = (field: keyof typeof errors) => {
 }
 
 // Handle form submission
+// const handleSubmit = async () => {
+//   if (!validateForm()) return
+  
+//   const result = await store.login(form.username.trim(), form.password)
+//   if (result.success) {
+//     router.push('/dashboard')
+//   }
+// }
 const handleSubmit = async () => {
   if (!validateForm()) return
   
   const result = await store.login(form.username.trim(), form.password)
+  
   if (result.success) {
-    router.push('/dashboard')
+    // Cast to UserRole type
+    const userRole = store.user?.role as UserRole | undefined
+    
+    // Safe comparison
+    if (userRole && (userRole === 'admin' || userRole === 'journalist')) {
+      router.push('/dashboard')
+    } else if (userRole === 'reader') {
+      router.push('/')
+    } else {
+      router.push('/')
+    }
   }
 }
 
